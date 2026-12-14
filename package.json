@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-goldboard",
-  "version": "1.15.1",
+  "version": "2.0.0",
   "description": "Gold dashboard and intraday decision support for DeepSeek Harness Web and Desktop: a sidebar Gold Board page with quotes, plan/risk panel, replay diagnostics, isolated strategy experiments, model analysis, data-source health and settings.",
   "type": "module",
   "main": "lib/index.js",
@@ -113,6 +113,6 @@
   },
   "homepage": "https://github.com/c-ling/dsh-plugin-goldboard#readme",
   "engines": {
-    "dsh": ">=0.2.1-rc.2 <0.3.0-0"
+    "dsh": "^0.3.0-rc.1"
   }
 }

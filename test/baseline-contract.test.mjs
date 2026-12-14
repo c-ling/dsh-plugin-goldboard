@@ -43,11 +43,11 @@ test("domain and testing subpaths are explicit package exports", () => {
 });
 
 
-test("0.2.1 bundle manifest keeps the patch and client entry", () => {
+test("0.3.0 bundle manifest keeps the patch and client entry", () => {
   assert.equal(packageJson.dsh?.client?.platform, "web");
   assert.equal(packageJson.dsh?.bundle?.patch, "./cordis.patch.yml");
   assert.equal(packageJson.exports["./cordis.patch.yml"]?.default, "./cordis.patch.yml");
   assert.ok(packageJson.files.includes("cordis.patch.yml"));
-  assert.ok(packageJson.engines?.dsh?.includes(">=0.2.1"));
+  assert.equal(packageJson.engines?.dsh, "^0.3.0-rc.1");
   assert.equal(packageJson.dependencies, undefined);
 });

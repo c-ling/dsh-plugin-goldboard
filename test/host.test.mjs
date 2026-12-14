@@ -65,6 +65,7 @@ import {
   sma,
   snapshotCacheStale,
   windowCoverage,
+  runtimeOf,
 } from "../lib/testing.js";
 import { sendGeneric, validateGenericWebhookConfig } from "../lib/alerts.js";
 
@@ -1999,10 +2000,20 @@ test("client dictionaries keep zh/en key parity", () => {
 
   const registrations = [];
   const slotsStub = {
-    register(entry, component) { return { entry, component }; },
-    inject(slot, factory) {
-      registrations.push({ slot, registered: factory() });
+    register(entry, component) {
+      registrations.push({ entry, component });
       return () => {};
+    },
+    inject(slot, factory) {
+      registrations.push({ slot });
+      factory();
+      return () => {};
+    },
+  };
+  const layoutStub = {
+    panelInfo: {
+      getSnapshot: () => ({ activePanelId: null }),
+      subscribe: () => () => {},
     },
   };
   const localeStub = {
@@ -2013,16 +2024,19 @@ test("client dictionaries keep zh/en key parity", () => {
     get(id) {
       if (id === "slots") return slotsStub;
       if (id === "locale") return localeStub;
+      if (id === "layout") return layoutStub;
       return undefined;
     },
     effect(fn) { fn(); return () => {}; },
   };
   clientExports.apply(ctxStub);
-  assert.deepEqual(registrations.map((entry) => entry.slot), ["main", "sidebar.panellist"]);
-  assert.equal(registrations[0].registered.entry.key, "goldboard");
-  assert.equal(registrations[1].registered.entry.id, "goldboard");
-  assert.equal(registrations[1].registered.entry.order, 20);
-  assert.equal(typeof registrations[1].registered.entry.label, "function");
+  assert.deepEqual(registrations.filter((entry) => entry.slot).map((entry) => entry.slot), ["main", "sidebar.panellist"]);
+  const entries = registrations.filter((entry) => entry.entry).map((entry) => entry.entry);
+  assert.deepEqual(entries.map((entry) => entry.name), ["main", "sidebar.panellist"]);
+  assert.equal(entries[0].key, "goldboard");
+  assert.equal(entries[1].id, "goldboard");
+  assert.equal(entries[1].order, 20);
+  assert.equal(typeof entries[1].label, "function");
 });
 
 // ── plan-01 §01.1: 60m bucket aggregation + seed-version migration ─────────
@@ -2472,7 +2486,9 @@ test("steady-state 30 minutes throttle state.json writes to the 5-minute rhythm"
     await new Promise((resolve) => setTimeout(resolve, 25));
   };
 
-  const runtime = apply(ctx, { directory: dir, pollMs: 10_000 });
+  assert.equal(apply(ctx, { directory: dir, pollMs: 10_000 }), undefined);
+  const runtime = runtimeOf(ctx);
+  assert.ok(runtime);
   try {
     await drain(); // init + first tick
     await sampleWrite();

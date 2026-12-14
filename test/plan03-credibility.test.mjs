@@ -22,6 +22,7 @@ import {
   median,
   mergeConfigPatch,
   normalizeConfig,
+  runtimeOf,
   resolveSignalLane,
   updatePremiumHistory,
 } from "../lib/testing.js";
@@ -468,7 +469,9 @@ async function withPluginRoutes(configOverrides, run) {
         },
       },
     };
-    const runtime = apply(ctx, { directory: dir, pollMs: 600_000, ...configOverrides });
+    assert.equal(apply(ctx, { directory: dir, pollMs: 600_000, ...configOverrides }), undefined);
+    const runtime = runtimeOf(ctx);
+    assert.ok(runtime);
     return await run(routes, runtime);
   } finally {
     await rm(dir, { recursive: true, force: true });

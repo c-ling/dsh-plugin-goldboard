@@ -1,4 +1,4 @@
-# Bundle layer for dsh-plugin-goldboard (DeepSeek Harness 0.2.1+).
+# Bundle layer for dsh-plugin-goldboard (DeepSeek Harness 0.3.0-rc.1+).
 #
 # Installed as a bundle by `dsh plugin --profile <profile> add ...` or from the
 # Plugins page, this package contributes the row below. Profiles that install

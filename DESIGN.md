@@ -1,8 +1,8 @@
-# dsh-plugin-goldboard — 设计文档（v1.15.1 当前实现 + 0.2.1 侧边栏页面重构）
+# dsh-plugin-goldboard — 设计文档（v2.0.0 当前实现 + 0.3.0-rc.1 运行时适配）
 
-> 状态：v1.13.0 是阶段 0 baseline；v1.14.0 完成阶段 1 数据与执行事实层。v1.15.0 已发布阶段 2 风险闸门/订单生命周期、阶段 3 ReplaySimulator/长期验证框架、阶段 4 策略实验层和 0.2.1 侧边栏页面重构：移除浮窗与 Settings 页面，改为 `sidebar.panellist` + `main` 独立页面；Host 路由进入 `/api`，配置回到插件私有 `config.json`。control 策略参数保持不变，真实账户同步和真实成交回填仍未实现。v1.15.1 修复今日走势图（见 §9.3）：白盘不再丢弃当天 00:00–02:00 分钟线，稀疏分钟改为圆点而不是被丢弃。
+> 状态：v1.13.0 是阶段 0 baseline；v1.14.0 完成阶段 1 数据与执行事实层。v1.15.0 已发布阶段 2 风险闸门/订单生命周期、阶段 3 ReplaySimulator/长期验证框架、阶段 4 策略实验层和 0.2.1 侧边栏页面重构：移除浮窗与 Settings 页面，改为 `sidebar.panellist` + `main` 独立页面；Host 路由进入 `/api`，配置回到插件私有 `config.json`。control 策略参数保持不变，真实账户同步和真实成交回填仍未实现。v1.15.1 修复今日走势图（见 §9.3）：白盘不再丢弃当天 00:00–02:00 分钟线，稀疏分钟改为圆点而不是被丢弃。v2.0.0 做运行时兼容适配：`engines.dsh` 改为 `^0.3.0-rc.1`，目标环境升到 DeepSeek Harness 0.3.0-rc.1+（不再支持 0.2.x）。Host 的 `ctx.connection.fetch` 认证路由与 `ctx.llm` 用法、Client 的 factory-CJS 半体、`slots`/`locale`/`layout` 服务与 `layout.panelInfo` 在 0.3 中均保持可用；同时修正 Host `apply()` 返回值——0.3 的 Cordis 把返回值当作 effect，返回 runtime 对象会让 fiber 以 `Invalid effect` 失败，现将 runtime 记录在按 Context 索引的 WeakMap 中，由 `./testing` 的 `runtimeOf(ctx)` 提供给测试/嵌入方。行为与 UI 不变。
 > 证据定位：report v6 与独立 experiment report v1 均由 Host 根据数据集、OOS、成本、基准、消融和区间事实推导证据状态。当前真实历史、XAU/USDCNY 点时联合数据与费用核验不足，因此仍明确为探索性诊断；候选报告不会修改 live control，也不是实际成交或已验证策略的业绩证明。
-> 目标环境：DeepSeek Harness 0.2.1+（Web 与 Desktop）；本地 `link:` 安装到 `web` / `desktop` profile。
+> 目标环境：DeepSeek Harness 0.3.0-rc.1+（Web 与 Desktop）；本地 `link:` 安装到 `web` / `desktop` profile。
 > 插件形态：双面 Cordis 包（Node 宿主半 + 手写 factory-CJS 浏览器半），无构建步骤。
 
 ---

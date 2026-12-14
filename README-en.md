@@ -17,21 +17,22 @@ A real-time gold dashboard and strategy-diagnostics plugin for DeepSeek Harness 
 > v1.15.0 includes [Stage 2 risk gates and order lifecycle](docs/stage-2-implementation-plan.md): the default remains `fixed_grams`; opt-in `budget` sizing, daily/weekly/drawdown and add gates, stable setup/decision/order IDs, state v3, and a read-only signal ledger are implemented. Reference equity and ledger P&L are local risk estimates, not a real account balance or statement.
 > v1.15.0 includes the [Stage 3 ReplaySimulator and long-term validation framework](docs/stage-3-implementation-plan.md): report v6 pins as-of and dataset/input/report fingerprints, builds monthly 6+1 walk-forward folds, and reports risk-adjusted metrics, Wilson/block-bootstrap intervals, and four same-basis benchmarks. The Host forces `exploratory` until at least 12 months of history, adequate real bid/ask coverage, verified cost semantics, and every OOS gate are actually present.
 > v1.15.0 includes the [Stage 4 strategy experiment layer](docs/stage-4-implementation-plan.md): a formal strategy contract/registry, a control adapter, an ORB trend-pullback state machine, trend/range/high-volatility labels, a point-in-time factor contract, isolated strategy/lane/ablation/parameter/cost matrices, and fail-closed promotion reports. Experiments are off by default and live remains fixed to `control`; XAU scenarios are unavailable without joint point-in-time XAU+USDCNY evidence, while statistical/ML/DRL capabilities remain explicitly unrun rather than fabricated results.
-> v1.15.0 also completes the **0.2.1 sidebar-page refactor**: the top-right floating board and Settings section are gone, replaced by a `sidebar.panellist` entry plus a `main` page. Host routes move to `/api/dsh-plugin-goldboard/...` and configuration returns to the plugin-private `config.json`. Install pins now point at `#v1.15.1`; `v1.14.0` is the old floating-window version for rollback only.
+> v1.15.0 also completes the **0.2.1 sidebar-page refactor**: the top-right floating board and Settings section are gone, replaced by a `sidebar.panellist` entry plus a `main` page. Host routes move to `/api/dsh-plugin-goldboard/...` and configuration returns to the plugin-private `config.json`. Install pins point at the current release tag (`#v2.0.0` in this version); `v1.14.0` is the old floating-window version for rollback only.
 > v1.15.1 fixes the **today-trend chart**: the daytime session no longer drops the current calendar day's `00:00–02:00` minute bars (that range used to hold nothing but a fake polyline drawn from the prev-close anchor), and lone samples in "break after 5 min" mode render as dots instead of being discarded. The cross-midnight behaviour ("last night + this morning") is unchanged.
+> v2.0.0 targets **DeepSeek Harness 0.3.0-rc.1**: `engines.dsh` is now `^0.3.0-rc.1`, so the runtime floor moves up and **0.2.x is no longer supported** (v1.15.1 is the last release that supports 0.2.x). The Host's authenticated `ctx.connection.fetch` routes and `ctx.llm` usage are unchanged, the Client remains a factory-CJS half, and the `slots`/`locale`/`layout` services plus `layout.panelInfo` remain available in 0.3, so behaviour and UI are unchanged. This release also fixes the Host half's `apply()` return value: 0.3's Cordis treats a plugin `apply()` return value as an effect, so returning the runtime object failed the fiber with `Invalid effect`; `apply()` no longer returns it and tests/embedders read the runtime through `runtimeOf(ctx)` in `./testing`.
 
 ## Install
 
-Target runtime: **DeepSeek Harness 0.2.1+** (Web and Desktop). The package declares `dsh.bundle`, so bundle mode is recommended.
+Target runtime: **DeepSeek Harness 0.3.0-rc.1+** (Web and Desktop). The package declares `dsh.bundle`, so bundle mode is recommended.
 
 > **Version note:** from v1.15.0 the GitHub install ships the sidebar-page bundle (no manual loader row); `v1.14.0` remains the old floating-window version for rollback only.
 
 ### Web (bundle)
 
 ```sh
-dsh plugin --profile web add "github:c-ling/dsh-plugin-goldboard#v1.15.1"
+dsh plugin --profile web add "github:c-ling/dsh-plugin-goldboard#v2.0.0"
 # or
-npx @deepseek-ai/dsh plugin --profile web add "github:c-ling/dsh-plugin-goldboard#v1.15.1"
+npx @deepseek-ai/dsh plugin --profile web add "github:c-ling/dsh-plugin-goldboard#v2.0.0"
 ```
 
 `dsh plugin` adds the package to the profile's `dsh.profile.bundles`; `cordis.patch.yml` contributes the loader row. Do not also hand-write the same row.
@@ -42,7 +43,7 @@ Use the Desktop-bundled CLI (`--profile desktop` is managed by the Desktop app; 
 
 ```sh
 "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" \
-  plugin --profile desktop add "github:c-ling/dsh-plugin-goldboard#v1.15.1"
+  plugin --profile desktop add "github:c-ling/dsh-plugin-goldboard#v2.0.0"
 ```
 
 You can also quit the app and install a local path or GitHub tag from the Plugins page.
@@ -51,7 +52,7 @@ You can also quit the app and install a local path or GitHub tag from the Plugin
 
 ```sh
 cd ~/.dsh/profiles/web
-corepack pnpm add "github:c-ling/dsh-plugin-goldboard#v1.15.1"
+corepack pnpm add "github:c-ling/dsh-plugin-goldboard#v2.0.0"
 ```
 
 Then add to `~/.dsh/profiles/web/cordis.patch.yml`:
@@ -73,7 +74,7 @@ Use the same `link:` form with the Desktop-bundled CLI, or pick the local direct
 
 ### Restart and entry point
 
-Restart the host after installing or updating (Web: restart `dsh web`; Desktop: quit and reopen the app), then hard-refresh. `client-modules` caches package verdicts per process, so a new bundle requires a restart.
+Restart the host after installing or updating (Web: restart `dsh web`; Desktop: quit and reopen the app), then hard-refresh. 0.3's Client HMR reloads a bundle whose files changed at the next profile recomposition, but restart plus hard-refresh remains the most reliable way to verify an update.
 
 The sidebar shows a **Gold Board** entry. Clicking it opens a standalone page with:
 
@@ -122,15 +123,15 @@ curl -s 'http://127.0.0.1:<port>/api/dsh-plugin-goldboard/replay-reports'
 Bundle mode: re-run the install command with the new pin.
 
 ```sh
-dsh plugin --profile web add "github:c-ling/dsh-plugin-goldboard#v1.15.1"
+dsh plugin --profile web add "github:c-ling/dsh-plugin-goldboard#v2.0.0"
 # Desktop:
 "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" \
-  plugin --profile desktop add "github:c-ling/dsh-plugin-goldboard#v1.15.1"
+  plugin --profile desktop add "github:c-ling/dsh-plugin-goldboard#v2.0.0"
 ```
 
 Restart the host and hard-refresh. Manual mode requires re-running `corepack pnpm add`; the loader row stays unchanged.
 
-The pin now points at `v1.15.0`; use `v1.14.0` explicitly only for the old floating-window rollback.
+The pin now points at `v2.0.0`; use `v1.14.0` explicitly only for the old floating-window rollback.
 
 ## Uninstall
 

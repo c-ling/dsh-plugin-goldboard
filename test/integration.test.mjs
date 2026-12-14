@@ -24,6 +24,7 @@ import {
   STATE_SCHEMA_VERSION,
   __setFetchImpl,
   apply,
+  runtimeOf,
 } from "../lib/testing.js";
 import { buildGoldenConfig, buildGoldenInput } from "../tools/capture-golden-snapshot.mjs";
 
@@ -91,7 +92,12 @@ async function boot(options = {}) {
   };
 
   const entryConfig = { directory: dir, pollMs: 600_000, ...(options.config ?? {}) };
-  const runtime = apply(ctx, entryConfig);
+  // Cordis treats a plugin's apply() return value as an effect, so the
+  // composition root must not return the runtime object; tests read it back
+  // through the runtime registry instead.
+  assert.equal(apply(ctx, entryConfig), undefined);
+  const runtime = runtimeOf(ctx);
+  assert.ok(runtime, "the composition root records its runtime for direct callers");
   await drain(80); // let init() + first tick settle
 
   async function call(path, method, reqOptions = {}) {
